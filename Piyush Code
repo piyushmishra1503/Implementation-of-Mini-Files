@@ -1,0 +1,136 @@
+#include <stdio.h>
+#include <string.h>
+#define MAX_FILES 10
+#define BLOCK_SIZE 64
+typedef struct {
+int used;
+int size;
+int blockIndex;
+} Inode;
+typedef struct {
+char filename[20];
+int inodeIndex;
+} Directory;
+Inode inodes[MAX_FILES];
+Directory directory[MAX_FILES];
+char dataBlocks[MAX_FILES][BLOCK_SIZE];
+// Initialize File System
+void initFS() {
+for (int i = 0; i < MAX_FILES; i++) {
+inodes[i].used = 0;
+directory[i].inodeIndex = -1;
+}
+}
+// Create File
+void createFile(char name[]) {
+for (int i = 0; i < MAX_FILES; i++) {
+if (inodes[i].used == 0) {
+inodes[i].used = 1;
+inodes[i].size = 0;
+inodes[i].blockIndex = i;
+strcpy(directory[i].filename, name);
+directory[i].inodeIndex = i;
+printf("File created successfully!\n");
+return;
+}
+}
+printf("No space available!\n");
+}
+// Write File
+void writeFile(char name[]) {
+char data[BLOCK_SIZE];
+for (int i = 0; i < MAX_FILES; i++) {
+if (strcmp(directory[i].filename, name) == 0) {
+printf("Enter data: ");
+scanf(" %[^\n]", data);
+int idx = directory[i].inodeIndex;
+strcpy(dataBlocks[idx], data);
+inodes[idx].size = strlen(data);
+printf("Data written successfully!\n");
+return;
+}
+}
+printf("File not found!\n");
+}
+// Read File
+void readFile(char name[]) {
+for (int i = 0; i < MAX_FILES; i++) {
+if (strcmp(directory[i].filename, name) == 0) {
+int idx = directory[i].inodeIndex;
+printf("Content: %s\n", dataBlocks[idx]);
+return;
+}
+}
+printf("File not found!\n");
+}
+// Delete File
+void deleteFile(char name[]) {
+for (int i = 0; i < MAX_FILES; i++) {
+if (strcmp(directory[i].filename, name) == 0) {
+int idx = directory[i].inodeIndex;
+inodes[idx].used = 0;
+directory[i].inodeIndex = -1;
+directory[i].filename[0] = '\0';
+printf("File deleted successfully!\n");
+return;
+}
+}
+printf("File not found!\n");
+}
+// List Files
+void listFiles() {
+printf("\nFiles in system:\n");
+for (int i = 0; i < MAX_FILES; i++) {
+if (inodes[i].used == 1) {
+printf("- %s\n", directory[i].filename);
+}
+}
+}
+// Main Function
+int main() {
+int choice;
+char name[20];
+initFS();
+do {
+printf("\n--- Mini File System ---\n");
+printf("1. Create File\n");
+printf("2. Write File\n");
+printf("3. Read File\n");
+printf("4. Delete File\n");
+printf("5. List Files\n");
+printf("6. Exit\n");
+printf("Enter choice: ");
+scanf("%d", &choice);
+switch(choice) {
+case 1:
+printf("Enter file name: ");
+scanf("%s", name);
+createFile(name);
+break;
+case 2:
+printf("Enter file name: ");
+scanf("%s", name);
+writeFile(name);
+break;
+case 3:
+printf("Enter file name: ");
+scanf("%s", name);
+readFile(name);
+break;
+case 4:
+printf("Enter file name: ");
+scanf("%s", name);
+deleteFile(name);
+break;
+case 5:
+listFiles();
+break;
+case 6:
+printf("Exiting...\n");
+break;
+default:
+printf("Invalid choice!\n");
+}
+} while(choice != 6);
+return 0;
+}
